@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { apiRequest, submitLoanApplication } from "../services/api";
 import { Field, TextareaField } from "./FormControls";
 
@@ -49,6 +49,15 @@ export default function LoanApplicationForm({ member, onBack, onSuccess }) {
   const amount = Number(form.amount) || 0;
   const overLimit = Boolean(eligibility) && amount > limit;
   const estimatedTotal = amount + amount * (Number(form.annualInterestRate) || 0) / 100 * (Number(form.termMonths) || 0) / 12;
+  const emiPlans = useMemo(() => {
+    const rate = Number(form.annualInterestRate) || 0;
+    if (amount <= 0) return [];
+    return [3, 6, 9, 12].map((months) => {
+      const interest = amount * rate / 100 * months / 12;
+      const total = amount + interest;
+      return { months, interest, total, installment: total / months };
+    });
+  }, [amount, form.annualInterestRate]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -107,11 +116,44 @@ export default function LoanApplicationForm({ member, onBack, onSuccess }) {
           <div className="section-title"><span>01</span><div><h2>Eligibility and guarantors</h2><p>Eligibility is calculated from paid savings and share capital on your member record.</p></div></div>
           {eligibilityError && <div className="alert alert-error" role="alert">{eligibilityError}</div>}
           {eligibility && (
-            <div className="eligibility-card">
-              <div><span>Paid savings</span><strong>{currency(eligibility.savingsTotal)}</strong></div>
-              <div><span>Share capital</span><strong>{currency(eligibility.shareCapitalTotal)}</strong></div>
-              <div><span>Current eligible limit</span><strong>{currency(limit)}</strong></div>
-            </div>
+            <>
+              <div className="eligibility-card investment-summary">
+                <div><span>Total paid savings</span><strong>{currency(eligibility.savingsTotal)}</strong></div>
+                <div><span>Total share investment</span><strong>{currency(eligibility.shareCapitalTotal)}</strong></div>
+                <div><span>Monthly investment</span><strong>{currency(eligibility.monthlyInvestment)}</strong></div>
+                <div><span>Yearly investment{eligibility.investmentYear ? ` (${eligibility.investmentYear})` : ""}</span><strong>{currency(eligibility.yearlyInvestment)}</strong></div>
+                <div><span>Current eligible limit</span><strong>{currency(limit)}</strong></div>
+              </div>
+              <div className="member-history-grid">
+                <div className="member-history-card">
+                  <strong>Monthly savings history</strong>
+                  {eligibility.savingsHistory?.length ? eligibility.savingsHistory.map((item) => (
+                    <div className="member-history-row" key={item.id}>
+                      <span>{item.month || "—"} {item.year || ""} ({item.status || "—"})</span>
+                      <strong>{currency(item.amount)}</strong>
+                    </div>
+                  )) : <small>No savings history.</small>}
+                </div>
+                <div className="member-history-card">
+                  <strong>Share investment history</strong>
+                  {eligibility.shareHistory?.length ? eligibility.shareHistory.map((item) => (
+                    <div className="member-history-row" key={item.id}>
+                      <span>{item.numberOfShares || 0} shares · {item.applicationDate || "—"} ({item.paymentStatus || item.status || "—"})</span>
+                      <strong>{currency(item.paymentAmount)}</strong>
+                    </div>
+                  )) : <small>No share history.</small>}
+                </div>
+                <div className="member-history-card">
+                  <strong>Loan history</strong>
+                  {eligibility.loanHistory?.length ? eligibility.loanHistory.map((item) => (
+                    <div className="member-history-row" key={item.id}>
+                      <span>{item.loanNo || `Loan ${item.id}`} · {item.status}<small>{item.termMonths} months · Due {item.dueDate || "—"}</small></span>
+                      <strong>{currency(item.outstandingAmount)}</strong>
+                    </div>
+                  )) : <small>No previous loan history.</small>}
+                </div>
+              </div>
+            </>
           )}
           <div className="form-grid">
             <Field label="Guarantor 1 member number" name="guarantor1Id" type="number" value={form.guarantor1Id} onChange={update} required min="1" step="1" />
@@ -131,6 +173,30 @@ export default function LoanApplicationForm({ member, onBack, onSuccess }) {
           </div>
           {overLimit && <p className="inline-error" role="alert">This is above your eligible limit of {currency(limit)}.</p>}
           <div className="amount-summary"><span>Estimated total at proposed rate</span><strong>{currency(estimatedTotal)}</strong><small>Final loan terms are subject to admin approval.</small></div>
+          {emiPlans.length > 0 && (
+            <div className="emi-plans">
+              <div className="emi-plans-heading">
+                <strong>EMI plans</strong>
+                <small>Compare payments using your requested amount and proposed rate.</small>
+              </div>
+              <div className="emi-table-wrap">
+                <table className="emi-table">
+                  <thead><tr><th>EMI plan</th><th>Interest ({Number(form.annualInterestRate) || 0}% p.a.)</th><th>Savings</th><th>Total</th><th></th></tr></thead>
+                  <tbody>
+                    {emiPlans.map((plan) => (
+                      <tr key={plan.months} className={Number(form.termMonths) === plan.months ? "selected" : ""}>
+                        <td><strong>{currency(plan.installment)} x {plan.months}m</strong></td>
+                        <td>{plan.interest > 0 ? `${currency(plan.interest)} (${Number(form.annualInterestRate) || 0}%)` : "No Cost"}</td>
+                        <td>{currency(0)}</td>
+                        <td><strong>{currency(plan.total)}</strong></td>
+                        <td><button type="button" className="inline-link" onClick={() => setForm((current) => ({ ...current, termMonths: String(plan.months) }))}>Use {plan.months} months</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </section>
         <div className="form-actions">
           <button className="button button-outline" type="button" onClick={onBack} disabled={submitting}>Cancel</button>

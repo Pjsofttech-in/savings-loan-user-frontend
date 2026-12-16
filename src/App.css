@@ -1045,6 +1045,111 @@
   font-size: 14px;
 }
 
+.investment-summary {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.member-history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.member-history-card {
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 10px;
+}
+
+.member-history-card > strong {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--admin-navy);
+}
+
+.member-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--admin-line);
+  color: var(--admin-muted);
+}
+
+.member-history-row:last-child {
+  border-bottom: 0;
+}
+
+.member-history-row strong {
+  color: var(--admin-navy);
+  white-space: nowrap;
+}
+
+.member-history-row small {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 8px;
+}
+
+.emi-plans {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.emi-plans-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--admin-line);
+  background: #f4f8fd;
+  color: var(--admin-navy);
+  font-size: 11px;
+}
+
+.emi-plans-heading small {
+  color: var(--admin-muted);
+  font-size: 9px;
+}
+
+.emi-table-wrap {
+  overflow-x: auto;
+}
+
+.emi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.emi-table th,
+.emi-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--admin-line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.emi-table thead th {
+  background: var(--admin-navy);
+  color: #fff;
+  font-size: 9px;
+}
+
+.emi-table tr.selected {
+  background: #edf9f7;
+}
+
 @media (max-width: 850px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(285px, 0.75fr);
@@ -1214,6 +1319,11 @@
   }
 
   .eligibility-card {
+    grid-template-columns: 1fr;
+  }
+
+  .investment-summary,
+  .member-history-grid {
     grid-template-columns: 1fr;
   }
 }
