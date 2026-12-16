@@ -54,6 +54,23 @@ export async function registerMember(details) {
   return result;
 }
 
+export async function loginMember(credentials) {
+  const result = await apiRequest("/api/auth/login", { method: "POST", body: credentials });
+  if (!result?.success || result.id === undefined || result.id === null || typeof result.token !== "string" || !result.token) {
+    throw new Error(result?.message || "The API returned an invalid member session.");
+  }
+  if (result.role !== "MEMBER") {
+    throw new Error("This sign-in page is for members. Please use the administrator portal.");
+  }
+  sessionStorage.setItem("savings-member-token", result.token);
+  return {
+    id: result.id,
+    loginId: result.loginId,
+    fullName: result.fullName,
+    role: result.role,
+  };
+}
+
 export async function submitShareApplication(application) {
   const result = await apiRequest("/api/share-allocations", { method: "POST", body: application });
   if (!result || result.id === undefined || result.id === null) {
