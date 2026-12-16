@@ -1,6 +1,5 @@
 import { useState } from "react";
 import RegistrationForm from "./components/RegistrationForm";
-import LoginForm from "./components/LoginForm";
 import MemberDashboard from "./components/MemberDashboard";
 import ShareApplicationForm from "./components/ShareApplicationForm";
 import LoanApplicationForm from "./components/LoanApplicationForm";
@@ -40,15 +39,16 @@ function Header({ member, view, navigate }) {
       {member ? (
         <button className="button button-outline header-action" onClick={() => navigate("member")}>Member portal</button>
       ) : (
-        <button className="button button-dark header-action" onClick={() => navigate("login")}>Member sign in</button>
+        <button className="button button-dark header-action" onClick={() => navigate("register")}>Apply for membership</button>
       )}
     </header>
   );
 }
 
-function Home({ onRegister, onLogin }) {
+function Home({ onRegister, notice }) {
   return (
     <main>
+      {notice && <div className="mx-auto my-4 w-[min(90%,800px)] rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">{notice}</div>}
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow"><span className="status-dot" /> Member-owned. Community-led.</span>
@@ -59,7 +59,6 @@ function Home({ onRegister, onLogin }) {
           </p>
           <div className="hero-actions">
             <button className="button button-gold" onClick={onRegister}>Apply for membership <span aria-hidden="true">↗</span></button>
-            <button className="button button-text" onClick={onLogin}>Already a member? Sign in <span aria-hidden="true">→</span></button>
           </div>
           <div className="hero-footnote"><span aria-hidden="true">✦</span> Your application is reviewed by our membership team.</div>
         </div>
@@ -106,14 +105,14 @@ function Home({ onRegister, onLogin }) {
           <span className="service-icon">◈</span>
           <h3>Apply for shares</h3>
           <p>Send a share application linked to your member record for review by the group.</p>
-          <button className="service-link" onClick={onLogin}>Member sign in <span aria-hidden="true">↗</span></button>
+          <p className="service-link">Member account services are private and unavailable on this public page.</p>
         </article>
         <article className="service-card">
           <span className="service-index">03 / LOANS</span>
           <span className="service-icon">↗</span>
           <h3>Request a loan</h3>
           <p>Check your current eligibility and submit a loan request with two member guarantors.</p>
-          <button className="service-link" onClick={onLogin}>Member sign in <span aria-hidden="true">↗</span></button>
+          <p className="service-link">Loan applications are available only through the group&apos;s secured member service.</p>
         </article>
       </section>
     </main>
@@ -127,17 +126,11 @@ function App() {
 
   const navigate = (nextView) => {
     if (["member", "shares", "loan"].includes(nextView) && !member) {
-      setView("login");
+      setView("home");
+      setRegistrationNotice("Member account services are private and are not available on this public page.");
       return;
     }
     setView(nextView);
-  };
-
-  const handleLogin = (loggedInMember) => {
-    sessionStorage.setItem("savings-member-session", JSON.stringify(loggedInMember));
-    setMember(loggedInMember);
-    setRegistrationNotice("");
-    setView("member");
   };
 
   const handleLogout = () => {
@@ -148,23 +141,15 @@ function App() {
   };
 
   const handleRegistration = (result) => {
-    setRegistrationNotice(`Your registration was received. Your member number is ${result.memberId}. Sign in with your mobile number and the password you created.`);
-    setView("login");
+    setRegistrationNotice(`Your registration was received. Your member number is ${result.memberId}. The membership team will review your application.`);
+    setView("home");
   };
 
   return (
     <div className="app-shell">
       <Header member={member} view={view} navigate={navigate} />
-      {view === "home" && <Home onRegister={() => navigate("register")} onLogin={() => navigate("login")} />}
+      {view === "home" && <Home notice={registrationNotice} onRegister={() => navigate("register")} />}
       {view === "register" && <RegistrationForm onSuccess={handleRegistration} onCancel={() => navigate("home")} />}
-      {view === "login" && (
-        <LoginForm
-          notice={registrationNotice}
-          onLogin={handleLogin}
-          onRegister={() => { setRegistrationNotice(""); navigate("register"); }}
-          onCancel={() => navigate("home")}
-        />
-      )}
       {view === "member" && member && (
         <MemberDashboard
           member={member}

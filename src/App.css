@@ -739,24 +739,6 @@
   min-width: 125px;
 }
 
-.login-page {
-  max-width: 640px;
-}
-
-.login-card {
-  display: grid;
-  gap: 16px;
-}
-
-.login-card .form-actions {
-  margin-top: 3px;
-}
-
-.login-card > .form-note {
-  margin: 0;
-  text-align: center;
-}
-
 .inline-link {
   padding: 0;
   color: var(--admin-action);
