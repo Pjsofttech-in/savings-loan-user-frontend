@@ -40,7 +40,7 @@ export default function ShareApplicationForm({ member, onBack, onSuccess }) {
         <h1>Request your <em>shares.</em></h1>
         <p>Submit your request for the admin team to review. This form does not collect or mark a payment as complete.</p>
       </div>
-      <form className="application-card compact-card" onSubmit={submit}>
+      <form className="application-card" onSubmit={submit}>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         {success && (
           <div className="alert alert-success" role="status">
@@ -48,16 +48,19 @@ export default function ShareApplicationForm({ member, onBack, onSuccess }) {
             <button className="inline-link" type="button" onClick={onSuccess}>Return to portal</button>
           </div>
         )}
-        <div className="form-grid">
-          <Field label="Member number" name="memberNumber" value={member.id} readOnly />
-          <SelectField label="Share category" name="shareType" value={form.shareType} onChange={update} options={[
-            { value: "Ordinary", label: "Ordinary" },
-            { value: "Preference", label: "Preference" },
-            { value: "Founder", label: "Founder" },
-          ]} required />
-          <Field label="Number of shares" name="numberOfShares" type="number" value={form.numberOfShares} onChange={update} required min="1" max="100000" step="1" />
-          <Field label="Face value per share (₹)" name="faceValue" type="number" value={form.faceValue} onChange={update} required min="0.01" max="10000000" step="0.01" />
-        </div>
+        <section className="form-section">
+          <div className="section-title"><span>01</span><div><h2>Share request</h2><p>Choose the share category and quantity you would like the admin team to review.</p></div></div>
+          <div className="form-grid">
+            <Field label="Member number" name="memberNumber" value={member.id} readOnly />
+            <SelectField label="Share category" name="shareType" value={form.shareType} onChange={update} options={[
+              { value: "Ordinary", label: "Ordinary" },
+              { value: "Preference", label: "Preference" },
+              { value: "Founder", label: "Founder" },
+            ]} required />
+            <Field label="Number of shares" name="numberOfShares" type="number" value={form.numberOfShares} onChange={update} required min="1" max="100000" step="1" />
+            <Field label="Face value per share (₹)" name="faceValue" type="number" value={form.faceValue} onChange={update} required min="0.01" max="10000000" step="0.01" />
+          </div>
+        </section>
         <div className="amount-summary"><span>Requested share value</span><strong>{new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(total)}</strong><small>Final allocation and payment details are confirmed by the admin team.</small></div>
         <div className="form-actions">
           <button className="button button-outline" type="button" onClick={onBack} disabled={submitting}>Cancel</button>

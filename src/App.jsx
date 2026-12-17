@@ -1,5 +1,5 @@
 import { useState } from "react";
-import RegistrationForm from "./components/RegistrationForm";
+import RegistrationForm from "./components/MemberRegistrationForm";
 import LoginForm from "./components/LoginForm";
 import MemberDashboard from "./components/MemberDashboard";
 import ShareApplicationForm from "./components/ShareApplicationForm";
